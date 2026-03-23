@@ -1,0 +1,9 @@
+config.json
+*.exe
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+*.log

@@ -1,0 +1,9 @@
+{
+    "merchantId": "YOUR_MERCHANT_ID",
+    "merchantPrivateKey": "YOUR_MERCHANT_PRIVATE_KEY_BASE64",
+    "platformPublicKey": "YOUR_PLATFORM_PUBLIC_KEY_BASE64",
+    "apiBaseUrl": "https://api_server.raftpay",
+    "notifyUrl": "https://your-domain.com/callback",
+    "returnUrl": "https://your-domain.com/orders",
+    "callbackPort": 8080
+}
