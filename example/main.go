@@ -74,10 +74,13 @@ func main() {
 		"amount":          "100",
 		"currency":        "PKR",
 		"payType":         "JAZZCASH",
+		"payerMobile":     "03001234567",
+		"payerEmail":      "test@example.com",
+		"payerName":       "Test User",
+		"customerIp":      "1.2.3.4",
 		"notifyUrl":       config.NotifyUrl,
 		"returnUrl":       config.ReturnUrl,
 		"description":     "Test deposit",
-		// "payerMobile":  "03001234567",  // 选填
 	})
 	if err != nil {
 		fmt.Printf("异常: %v\n", err)
@@ -99,9 +102,46 @@ func main() {
 	fmt.Println()
 
 	// ============================================================
-	// 3. 创建代付订单（手机钱包 MWALLET）
+	// 2b. 创建代收订单（直连模式）
 	// ============================================================
-	fmt.Println("========== 3. 创建代付订单 (MWALLET) ==========")
+	fmt.Println("========== 2b. 创建代收订单（直连模式） ==========")
+	directOrderNo := fmt.Sprintf("DEP%d%sD", time.Now().Unix(), randomHex(4))
+	result, err = client.CreateDeposit(map[string]interface{}{
+		"merchantOrderNo": directOrderNo,
+		"amount":          "100",
+		"currency":        "PKR",
+		"payType":         "JAZZCASH",
+		"payerMobile":     "03001234567",
+		"payerEmail":      "test@example.com",
+		"payerName":       "Test User",
+		"customerIp":      "1.2.3.4",
+		"notifyUrl":       config.NotifyUrl,
+		"returnUrl":       config.ReturnUrl,
+		"description":     "Test deposit - direct mode",
+		"directMode":      1,
+	})
+	if err != nil {
+		fmt.Printf("异常: %v\n", err)
+	} else if toInt(result["result"]) == 0 {
+		data := result["data"].(map[string]interface{})
+		fmt.Println("订单创建成功! (直连模式，无收银台链接)")
+		fmt.Printf("平台订单号: %v\n", data["orderId"])
+		fmt.Printf("商户订单号: %v\n", data["merchantOrderNo"])
+		status := toInt(data["status"])
+		statusText := statusMap[status]
+		if statusText == "" {
+			statusText = "未知"
+		}
+		fmt.Printf("订单状态:   %v (%s)\n", data["status"], statusText)
+	} else {
+		fmt.Printf("创建失败: %v (code: %v)\n", result["message"], result["result"])
+	}
+	fmt.Println()
+
+	// ============================================================
+	// 4. 创建代付订单（手机钱包 MWALLET）
+	// ============================================================
+	fmt.Println("========== 4. 创建代付订单 (MWALLET) ==========")
 	payoutOrderNo := fmt.Sprintf("WDR%d%s", time.Now().Unix(), randomHex(4))
 	result, err = client.CreatePayout(map[string]interface{}{
 		"merchantOrderNo": payoutOrderNo,
@@ -112,6 +152,7 @@ func main() {
 		"payerMobile":     "03001234567",
 		"accountNumber":   "03001234567",
 		"accountName":     "Test User",
+		"customerIp":      "1.2.3.4",
 		"notifyUrl":       config.NotifyUrl,
 		"description":     "Test payout - wallet",
 	})
@@ -133,9 +174,9 @@ func main() {
 	fmt.Println()
 
 	// ============================================================
-	// 4. 创建代付订单（银行转账 IBFT）
+	// 5. 创建代付订单（银行转账 IBFT）
 	// ============================================================
-	fmt.Println("========== 4. 创建代付订单 (IBFT) ==========")
+	fmt.Println("========== 5. 创建代付订单 (IBFT) ==========")
 	ibftOrderNo := fmt.Sprintf("WDR%d%sB", time.Now().Unix(), randomHex(4))
 	result, err = client.CreatePayout(map[string]interface{}{
 		"merchantOrderNo": ibftOrderNo,
@@ -146,6 +187,7 @@ func main() {
 		"accountNumber":   "1234567890123",
 		"accountName":     "Test User",
 		"bankCode":        "HBL",
+		"customerIp":      "1.2.3.4",
 		"notifyUrl":       config.NotifyUrl,
 		"description":     "Test payout - bank transfer",
 	})
@@ -167,9 +209,9 @@ func main() {
 	fmt.Println()
 
 	// ============================================================
-	// 5. 查询订单状态
+	// 6. 查询订单状态
 	// ============================================================
-	fmt.Println("========== 5. 查询订单状态 ==========")
+	fmt.Println("========== 6. 查询订单状态 ==========")
 	result, err = client.QueryOrderStatus(depositOrderNo)
 	if err != nil {
 		fmt.Printf("异常: %v\n", err)

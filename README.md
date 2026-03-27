@@ -31,10 +31,11 @@ go run ./callback
 | # | 接口 | 方法 |
 |---|------|------|
 | 1 | 代收订单创建 | `client.CreateDeposit(params)` |
-| 2 | 代付订单创建 | `client.CreatePayout(params)` |
-| 3 | 订单状态查询 | `client.QueryOrderStatus(merchantOrderNo)` |
-| 4 | 余额查询 | `client.QueryBalance()` |
-| 5 | 回调通知处理 | 部署 `callback/main.go` |
+| 2 | 代收订单创建（直连） | `client.CreateDeposit(params)` + `directMode=1` |
+| 3 | 代付订单创建 | `client.CreatePayout(params)` |
+| 4 | 订单状态查询 | `client.QueryOrderStatus(merchantOrderNo)` |
+| 5 | 余额查询 | `client.QueryBalance()` |
+| 6 | 回调通知处理 | 部署 `callback/main.go` |
 
 ## 集成到你的项目
 
