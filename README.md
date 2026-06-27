@@ -30,8 +30,8 @@ go run ./callback
 
 | # | 接口 | 方法 |
 |---|------|------|
-| 1 | 代收订单创建 | `client.CreateDeposit(params)` |
-| 2 | 代收订单创建（直连） | `client.CreateDeposit(params)` + `directMode=1` |
+| 1 | 代收订单创建（推荐直连） | `client.CreateDeposit(params)` + `directMode=1` |
+| 2 | 代收订单创建（收银台模式，可选） | `client.CreateDeposit(params)` + `directMode=0` |
 | 3 | 代付订单创建 | `client.CreatePayout(params)` |
 | 4 | 订单状态查询 | `client.QueryOrderStatus(merchantOrderNo)` |
 | 5 | 余额查询 | `client.QueryBalance()` |
@@ -51,7 +51,10 @@ result, err := client.CreateDeposit(map[string]interface{}{
     "merchantOrderNo": "YOUR_ORDER_NO",
     "amount":          "100",
     "currency":        "PKR",
+    "payType":         "JAZZCASH",
+    "payerMobile":     "03001234567",
     "notifyUrl":       "https://your-domain.com/callback",
+    "directMode":      1,
 })
 
 // 查询余额

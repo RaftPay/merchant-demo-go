@@ -65,49 +65,12 @@ func main() {
 	fmt.Println()
 
 	// ============================================================
-	// 2. 创建代收订单
+	// 2. 创建代收订单（推荐直连模式）
 	// ============================================================
-	fmt.Println("========== 2. 创建代收订单 ==========")
+	fmt.Println("========== 2. 创建代收订单（推荐直连模式） ==========")
 	depositOrderNo := fmt.Sprintf("DEP%d%s", time.Now().Unix(), randomHex(4))
 	result, err = client.CreateDeposit(map[string]interface{}{
 		"merchantOrderNo": depositOrderNo,
-		"amount":          "100",
-		"currency":        "PKR",
-		"payType":         "JAZZCASH",
-		"payerMobile":     "03001234567",
-		"payerEmail":      "test@example.com",
-		"payerName":       "Test User",
-		"customerIp":      "1.2.3.4",
-		"notifyUrl":       config.NotifyUrl,
-		"returnUrl":       config.ReturnUrl,
-		"description":     "Test deposit",
-	})
-	if err != nil {
-		fmt.Printf("异常: %v\n", err)
-	} else if toInt(result["result"]) == 0 {
-		data := result["data"].(map[string]interface{})
-		fmt.Println("订单创建成功!")
-		fmt.Printf("平台订单号: %v\n", data["orderId"])
-		fmt.Printf("商户订单号: %v\n", data["merchantOrderNo"])
-		fmt.Printf("收银台链接: %v\n", data["payUrl"])
-		status := toInt(data["status"])
-		statusText := statusMap[status]
-		if statusText == "" {
-			statusText = "未知"
-		}
-		fmt.Printf("订单状态:   %v (%s)\n", data["status"], statusText)
-	} else {
-		fmt.Printf("创建失败: %v (code: %v)\n", result["message"], result["result"])
-	}
-	fmt.Println()
-
-	// ============================================================
-	// 2b. 创建代收订单（直连模式）
-	// ============================================================
-	fmt.Println("========== 2b. 创建代收订单（直连模式） ==========")
-	directOrderNo := fmt.Sprintf("DEP%d%sD", time.Now().Unix(), randomHex(4))
-	result, err = client.CreateDeposit(map[string]interface{}{
-		"merchantOrderNo": directOrderNo,
 		"amount":          "100",
 		"currency":        "PKR",
 		"payType":         "JAZZCASH",
@@ -124,9 +87,47 @@ func main() {
 		fmt.Printf("异常: %v\n", err)
 	} else if toInt(result["result"]) == 0 {
 		data := result["data"].(map[string]interface{})
-		fmt.Println("订单创建成功! (直连模式，无收银台链接)")
+		fmt.Println("订单创建成功! (推荐直连模式，无收银台链接)")
 		fmt.Printf("平台订单号: %v\n", data["orderId"])
 		fmt.Printf("商户订单号: %v\n", data["merchantOrderNo"])
+		status := toInt(data["status"])
+		statusText := statusMap[status]
+		if statusText == "" {
+			statusText = "未知"
+		}
+		fmt.Printf("订单状态:   %v (%s)\n", data["status"], statusText)
+	} else {
+		fmt.Printf("创建失败: %v (code: %v)\n", result["message"], result["result"])
+	}
+	fmt.Println()
+
+	// ============================================================
+	// 2b. 创建代收订单（收银台模式，可选）
+	// ============================================================
+	fmt.Println("========== 2b. 创建代收订单（收银台模式，可选） ==========")
+	cashierOrderNo := fmt.Sprintf("DEP%d%sC", time.Now().Unix(), randomHex(4))
+	result, err = client.CreateDeposit(map[string]interface{}{
+		"merchantOrderNo": cashierOrderNo,
+		"amount":          "100",
+		"currency":        "PKR",
+		"payType":         "JAZZCASH",
+		"payerMobile":     "03001234567",
+		"payerEmail":      "test@example.com",
+		"payerName":       "Test User",
+		"customerIp":      "1.2.3.4",
+		"notifyUrl":       config.NotifyUrl,
+		"returnUrl":       config.ReturnUrl,
+		"description":     "Test deposit - cashier mode",
+		"directMode":      0,
+	})
+	if err != nil {
+		fmt.Printf("异常: %v\n", err)
+	} else if toInt(result["result"]) == 0 {
+		data := result["data"].(map[string]interface{})
+		fmt.Println("订单创建成功! (收银台模式)")
+		fmt.Printf("平台订单号: %v\n", data["orderId"])
+		fmt.Printf("商户订单号: %v\n", data["merchantOrderNo"])
+		fmt.Printf("收银台链接: %v\n", data["payUrl"])
 		status := toInt(data["status"])
 		statusText := statusMap[status]
 		if statusText == "" {
@@ -150,8 +151,6 @@ func main() {
 		"payoutMethod":    "MWALLET",
 		"payType":         "JAZZCASH",
 		"payerMobile":     "03001234567",
-		"accountNumber":   "03001234567",
-		"accountName":     "Test User",
 		"customerIp":      "1.2.3.4",
 		"notifyUrl":       config.NotifyUrl,
 		"description":     "Test payout - wallet",
